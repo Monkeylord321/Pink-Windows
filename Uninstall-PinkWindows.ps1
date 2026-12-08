@@ -63,10 +63,10 @@ $isAdmin   = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Admini
 
 if (-not $isAdmin) {
   Write-Host 'Pink Windows uninstall needs administrator rights. Asking for elevation...' -ForegroundColor Magenta
-  $argLine = '-NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '"'
+  $argLine = '-NoProfile -NoExit -ExecutionPolicy Bypass -File "' + $PSCommandPath + '"'
   if ($NoShellRestart) { $argLine += ' -NoShellRestart' }
   try {
-    Start-Process -FilePath 'powershell.exe' -ArgumentList $argLine -Verb RunAs | Out-Null
+    Start-Process -FilePath 'powershell.exe' -ArgumentList $argLine -Verb RunAs -Wait | Out-Null
   } catch {
     Write-Host 'Elevation was cancelled. Nothing was changed.' -ForegroundColor Red
   }
