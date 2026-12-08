@@ -1,0 +1,6 @@
+# Local / generated files
+windhawk_setup_offline.exe
+*.log
+*.dll
+*.reg
+backup/

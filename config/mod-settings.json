@@ -1,0 +1,822 @@
+{
+    "windows-11-taskbar-styler":  {
+                                      "version":  "1.11.2",
+                                      "include":  "explorer.exe",
+                                      "exclude":  "",
+                                      "architecture":  "x86-64",
+                                      "settings":  {
+                                                       "theme":  {
+                                                                     "value":  "",
+                                                                     "type":  "String"
+                                                                 },
+                                                       "styleConstants[0]":  {
+                                                                                 "value":  "TaskbarBg=\u003cWindhawkBlur BlurAmount=\"20\" TintColor=\"#D9FFE2F1\" FallbackColor=\"#FCFFE8F4\"/\u003e",
+                                                                                 "type":  "String"
+                                                                             },
+                                                       "controlStyles[0].target":  {
+                                                                                       "value":  "Taskbar.TaskbarFrame \u003e Grid#RootGrid \u003e Taskbar.TaskbarBackground \u003e Grid \u003e Rectangle#BackgroundFill",
+                                                                                       "type":  "String"
+                                                                                   },
+                                                       "controlStyles[0].styles[0]":  {
+                                                                                          "value":  "Fill:=$TaskbarBg",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "themeResourceVariables[0]":  {
+                                                                                         "value":  "",
+                                                                                         "type":  "String"
+                                                                                     },
+                                                       "clickThroughTaskbar":  {
+                                                                                   "value":  "0",
+                                                                                   "type":  "DWord"
+                                                                               },
+                                                       "xamlDiagnosticsHandling":  {
+                                                                                       "value":  "alert",
+                                                                                       "type":  "String"
+                                                                                   },
+                                                       "styleConstants[1]":  {
+                                                                                 "value":  "CommonBgBrush=\u003cWindhawkBlur BlurAmount=\"22\" TintColor=\"#E6FFD9EB\" FallbackColor=\"#FCFFE8F4\"/\u003e",
+                                                                                 "type":  "String"
+                                                                             },
+                                                       "styleConstants[2]":  {
+                                                                                 "value":  "HoverBrush=\u003cSolidColorBrush Color=\"#3DFF4FA3\"/\u003e",
+                                                                                 "type":  "String"
+                                                                             },
+                                                       "styleConstants[3]":  {
+                                                                                 "value":  "PressedBrush=\u003cSolidColorBrush Color=\"#66FF4FA3\"/\u003e",
+                                                                                 "type":  "String"
+                                                                             },
+                                                       "styleConstants[4]":  {
+                                                                                 "value":  "IndicatorBrush=\u003cSolidColorBrush Color=\"#FF4FA3\"/\u003e",
+                                                                                 "type":  "String"
+                                                                             },
+                                                       "controlStyles[1].target":  {
+                                                                                       "value":  "Taskbar.TaskbarBackground#HoverFlyoutBackgroundControl \u003e Grid \u003e Rectangle#BackgroundFill",
+                                                                                       "type":  "String"
+                                                                                   },
+                                                       "controlStyles[1].styles[0]":  {
+                                                                                          "value":  "Fill:=$TaskbarBg",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[2].target":  {
+                                                                                       "value":  "Rectangle#BackgroundStroke",
+                                                                                       "type":  "String"
+                                                                                   },
+                                                       "controlStyles[2].styles[0]":  {
+                                                                                          "value":  "Fill:=\u003cSolidColorBrush Color=\"#4DFF4FA3\"/\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[3].target":  {
+                                                                                       "value":  "Taskbar.TaskListButtonPanel@CommonStates \u003e Grid \u003e Border#BackgroundElement, Taskbar.TaskListButtonPanel@CommonStates \u003e Border#BackgroundElement, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel@CommonStates \u003e Grid \u003e Border#BackgroundElement, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel@CommonStates \u003e Border#BackgroundElement",
+                                                                                       "type":  "String"
+                                                                                   },
+                                                       "controlStyles[3].styles[0]":  {
+                                                                                          "value":  "Background@PointerOver:=$HoverBrush",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[3].styles[1]":  {
+                                                                                          "value":  "Background@Pressed:=$PressedBrush",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[3].styles[2]":  {
+                                                                                          "value":  "CornerRadius=8",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[4].target":  {
+                                                                                       "value":  "Rectangle#RunningIndicator",
+                                                                                       "type":  "String"
+                                                                                   },
+                                                       "controlStyles[4].styles[0]":  {
+                                                                                          "value":  "Fill:=$IndicatorBrush",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[4].styles[1]":  {
+                                                                                          "value":  "Opacity=1",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[5].target":  {
+                                                                                       "value":  "TextBlock#TimeInnerTextBlock, TextBlock#DateInnerTextBlock",
+                                                                                       "type":  "String"
+                                                                                   },
+                                                       "controlStyles[5].styles[0]":  {
+                                                                                          "value":  "Foreground:=\u003cSolidColorBrush Color=\"#B0194A\"/\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[6].target":  {
+                                                                                       "value":  "MenuFlyoutPresenter \u003e Border",
+                                                                                       "type":  "String"
+                                                                                   },
+                                                       "controlStyles[6].styles[0]":  {
+                                                                                          "value":  "Background:=$CommonBgBrush",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[6].styles[1]":  {
+                                                                                          "value":  "BorderThickness=0,0,0,0",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[6].styles[2]":  {
+                                                                                          "value":  "CornerRadius=14",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[6].styles[3]":  {
+                                                                                          "value":  "Padding=3,4,3,4",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[7].target":  {
+                                                                                       "value":  "Border#OverflowFlyoutBackgroundBorder",
+                                                                                       "type":  "String"
+                                                                                   },
+                                                       "controlStyles[7].styles[0]":  {
+                                                                                          "value":  "Background:=$CommonBgBrush",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[7].styles[1]":  {
+                                                                                          "value":  "BorderThickness=0,0,0,0",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[7].styles[2]":  {
+                                                                                          "value":  "CornerRadius=15",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[7].styles[3]":  {
+                                                                                          "value":  "Margin=-2,-2,-2,-2",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[8].target":  {
+                                                                                       "value":  "Taskbar.ExperienceToggleButton#LaunchListButton[AutomationProperties.AutomationId=StartButton] \u003e Taskbar.TaskListButtonPanel#ExperienceToggleButtonRootPanel \u003e Grid \u003e Border#BackgroundElement, Taskbar.ExperienceToggleButton#LaunchListButton[AutomationProperties.AutomationId=StartButton] \u003e Taskbar.TaskListButtonPanel#ExperienceToggleButtonRootPanel \u003e Border#BackgroundElement",
+                                                                                       "type":  "String"
+                                                                                   },
+                                                       "controlStyles[8].styles[0]":  {
+                                                                                          "value":  "Background@PointerOver:=$HoverBrush",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[8].styles[1]":  {
+                                                                                          "value":  "Background@Pressed:=$PressedBrush",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                       "controlStyles[8].styles[2]":  {
+                                                                                          "value":  "CornerRadius=6",
+                                                                                          "type":  "String"
+                                                                                      }
+                                                   }
+                                  },
+    "windows-11-start-menu-styler":  {
+                                         "version":  "1.8",
+                                         "include":  "StartMenuExperienceHost.exe|SearchHost.exe|SearchApp.exe",
+                                         "exclude":  "",
+                                         "architecture":  "x86-64",
+                                         "settings":  {
+                                                          "theme":  {
+                                                                        "value":  "",
+                                                                        "type":  "String"
+                                                                    },
+                                                          "styleConstants[0]":  {
+                                                                                    "value":  "CommonBgBrush=\u003cWindhawkBlur BlurAmount=\"30\" TintColor=\"#B8FFE4F1\" FallbackColor=\"#FFFFE4F1\"/\u003e",
+                                                                                    "type":  "String"
+                                                                                },
+                                                          "themeResourceVariables[0]":  {
+                                                                                            "value":  "",
+                                                                                            "type":  "String"
+                                                                                        },
+                                                          "controlStyles[0].target":  {
+                                                                                          "value":  "Border#AcrylicBorder, Border#AppBorder, Border#AccentAppBorder",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                          "controlStyles[0].styles[0]":  {
+                                                                                             "value":  "Background:=$CommonBgBrush",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[0].styles[1]":  {
+                                                                                             "value":  "BorderThickness=0",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[0].styles[2]":  {
+                                                                                             "value":  "CornerRadius=15",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[1].target":  {
+                                                                                          "value":  "Border#LayerBorder, Border#AccentLayerBorder",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                          "controlStyles[1].styles[0]":  {
+                                                                                             "value":  "BorderBrush:=\u003cSolidColorBrush Color=\"#40FF4FA3\"/\u003e",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[2].target":  {
+                                                                                          "value":  "StartDocked.AppListViewItem \u003e Grid@CommonStates \u003e Border",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                          "controlStyles[2].styles[0]":  {
+                                                                                             "value":  "Background@PointerOver:=\u003cSolidColorBrush Color=\"#33FF4FA3\"/\u003e",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[2].styles[1]":  {
+                                                                                             "value":  "Background@Pressed:=\u003cSolidColorBrush Color=\"#59FF4FA3\"/\u003e",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[2].styles[2]":  {
+                                                                                             "value":  "BorderBrush:=\u003cSolidColorBrush Color=\"#40FF4FA3\"/\u003e",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[2].styles[3]":  {
+                                                                                             "value":  "CornerRadius=5",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[3].target":  {
+                                                                                          "value":  "StartDocked.NavigationPaneButton#PowerButton \u003e Grid@CommonStates \u003e Border",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                          "controlStyles[3].styles[0]":  {
+                                                                                             "value":  "Background@PointerOver:=\u003cSolidColorBrush Color=\"#33FF4FA3\"/\u003e",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[3].styles[1]":  {
+                                                                                             "value":  "Background@Pressed:=\u003cSolidColorBrush Color=\"#59FF4FA3\"/\u003e",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[3].styles[2]":  {
+                                                                                             "value":  "CornerRadius=5",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[4].target":  {
+                                                                                          "value":  "StartMenu.SearchBoxToggleButton \u003e Grid \u003e Border#BorderElement",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                          "controlStyles[4].styles[0]":  {
+                                                                                             "value":  "BorderBrush:=\u003cSolidColorBrush Color=\"#66FF4FA3\"/\u003e",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[4].styles[1]":  {
+                                                                                             "value":  "BorderThickness=1",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[5].target":  {
+                                                                                          "value":  "Button \u003e Grid@CommonStates \u003e Border",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                          "controlStyles[5].styles[0]":  {
+                                                                                             "value":  "Background@PointerOver:=\u003cSolidColorBrush Color=\"#26FF4FA3\"/\u003e",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                          "controlStyles[6].target":  {
+                                                                                          "value":  "Border#dropshadow, Border#StartDropShadow",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                          "controlStyles[6].styles[0]":  {
+                                                                                             "value":  "CornerRadius=16",
+                                                                                             "type":  "String"
+                                                                                         }
+                                                      }
+                                     },
+    "windows-11-notification-center-styler":  {
+                                                  "version":  "1.8",
+                                                  "include":  "ShellExperienceHost.exe|ShellHost.exe",
+                                                  "exclude":  "",
+                                                  "architecture":  "x86-64",
+                                                  "settings":  {
+                                                                   "theme":  {
+                                                                                 "value":  "",
+                                                                                 "type":  "String"
+                                                                             },
+                                                                   "styleConstants[0]":  {
+                                                                                             "value":  "CommonBgBrush=\u003cWindhawkBlur BlurAmount=\"30\" TintColor=\"#B8FFE4F1\" FallbackColor=\"#FFFFE4F1\"/\u003e",
+                                                                                             "type":  "String"
+                                                                                         },
+                                                                   "themeResourceVariables[0]":  {
+                                                                                                     "value":  "",
+                                                                                                     "type":  "String"
+                                                                                                 },
+                                                                   "controlStyles[0].target":  {
+                                                                                                   "value":  "Grid#NotificationCenterGrid",
+                                                                                                   "type":  "String"
+                                                                                               },
+                                                                   "controlStyles[0].styles[0]":  {
+                                                                                                      "value":  "Background:=$CommonBgBrush",
+                                                                                                      "type":  "String"
+                                                                                                  },
+                                                                   "controlStyles[1].target":  {
+                                                                                                   "value":  "Grid#CalendarCenterGrid",
+                                                                                                   "type":  "String"
+                                                                                               },
+                                                                   "controlStyles[1].styles[0]":  {
+                                                                                                      "value":  "Background:=$CommonBgBrush",
+                                                                                                      "type":  "String"
+                                                                                                  },
+                                                                   "controlStyles[2].target":  {
+                                                                                                   "value":  "Grid#ControlCenterRegion",
+                                                                                                   "type":  "String"
+                                                                                               },
+                                                                   "controlStyles[2].styles[0]":  {
+                                                                                                      "value":  "Background:=$CommonBgBrush",
+                                                                                                      "type":  "String"
+                                                                                                  },
+                                                                   "controlStyles[3].target":  {
+                                                                                                   "value":  "ScrollViewer#CalendarControlScrollViewer",
+                                                                                                   "type":  "String"
+                                                                                               },
+                                                                   "controlStyles[3].styles[0]":  {
+                                                                                                      "value":  "Background=Transparent",
+                                                                                                      "type":  "String"
+                                                                                                  },
+                                                                   "controlStyles[4].target":  {
+                                                                                                   "value":  "Border#CalendarHeaderMinimizedOverlay",
+                                                                                                   "type":  "String"
+                                                                                               },
+                                                                   "controlStyles[4].styles[0]":  {
+                                                                                                      "value":  "Background=Transparent",
+                                                                                                      "type":  "String"
+                                                                                                  },
+                                                                   "controlStyles[5].target":  {
+                                                                                                   "value":  "MenuFlyoutPresenter \u003e Border",
+                                                                                                   "type":  "String"
+                                                                                               },
+                                                                   "controlStyles[5].styles[0]":  {
+                                                                                                      "value":  "Background:=$CommonBgBrush",
+                                                                                                      "type":  "String"
+                                                                                                  },
+                                                                   "controlStyles[5].styles[1]":  {
+                                                                                                      "value":  "BorderThickness=0,0,0,0",
+                                                                                                      "type":  "String"
+                                                                                                  },
+                                                                   "controlStyles[5].styles[2]":  {
+                                                                                                      "value":  "CornerRadius=15",
+                                                                                                      "type":  "String"
+                                                                                                  },
+                                                                   "controlStyles[6].target":  {
+                                                                                                   "value":  "Border#JumpListRestyledAcrylic",
+                                                                                                   "type":  "String"
+                                                                                               },
+                                                                   "controlStyles[6].styles[0]":  {
+                                                                                                      "value":  "Background:=$CommonBgBrush",
+                                                                                                      "type":  "String"
+                                                                                                  },
+                                                                   "controlStyles[6].styles[1]":  {
+                                                                                                      "value":  "BorderThickness=0,0,0,0",
+                                                                                                      "type":  "String"
+                                                                                                  },
+                                                                   "controlStyles[6].styles[2]":  {
+                                                                                                      "value":  "CornerRadius=15",
+                                                                                                      "type":  "String"
+                                                                                                  },
+                                                                   "controlStyles[6].styles[3]":  {
+                                                                                                      "value":  "Margin=-2,-2,-2,-2",
+                                                                                                      "type":  "String"
+                                                                                                  }
+                                                               }
+                                              },
+    "windows-11-settings-styler":  {
+                                       "version":  "1.2.1",
+                                       "include":  "SystemSettings.exe",
+                                       "exclude":  "",
+                                       "architecture":  "x86-64",
+                                       "settings":  {
+                                                        "theme":  {
+                                                                      "value":  "",
+                                                                      "type":  "String"
+                                                                  },
+                                                        "themeResourceVariables[0]":  {
+                                                                                          "value":  "ApplicationBackgroundBrush:=\u003cSolidColorBrush Color=\"#FFF6FA\" /\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                        "themeResourceVariables[1]":  {
+                                                                                          "value":  "SolidBackgroundFillColorBaseBrush:=\u003cSolidColorBrush Color=\"#FFF6FA\" /\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                        "themeResourceVariables[2]":  {
+                                                                                          "value":  "SolidBackgroundFillColorSecondaryBrush:=\u003cSolidColorBrush Color=\"#FFF0F7\" /\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                        "themeResourceVariables[3]":  {
+                                                                                          "value":  "SolidBackgroundFillColorTertiaryBrush:=\u003cSolidColorBrush Color=\"#FFEAF3\" /\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                        "themeResourceVariables[4]":  {
+                                                                                          "value":  "SolidBackgroundFillColorQuarternaryBrush:=\u003cSolidColorBrush Color=\"#FFE3EF\" /\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                        "themeResourceVariables[5]":  {
+                                                                                          "value":  "SolidBackgroundFillColorBaseAltBrush:=\u003cSolidColorBrush Color=\"#FFF3F9\" /\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                        "themeResourceVariables[6]":  {
+                                                                                          "value":  "LayerFillColorDefaultBrush:=\u003cSolidColorBrush Color=\"#FFFBFD\" /\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                        "themeResourceVariables[7]":  {
+                                                                                          "value":  "LayerFillColorAltBrush:=\u003cSolidColorBrush Color=\"#FFF7FB\" /\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                        "themeResourceVariables[8]":  {
+                                                                                          "value":  "CardBackgroundFillColorDefaultBrush:=\u003cSolidColorBrush Color=\"#FFFDFE\" /\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                        "themeResourceVariables[9]":  {
+                                                                                          "value":  "CardBackgroundFillColorSecondaryBrush:=\u003cSolidColorBrush Color=\"#FFF5FA\" /\u003e",
+                                                                                          "type":  "String"
+                                                                                      },
+                                                        "themeResourceVariables[10]":  {
+                                                                                           "value":  "CardBackgroundFillColorTertiaryBrush:=\u003cSolidColorBrush Color=\"#FFEEF5\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[11]":  {
+                                                                                           "value":  "CardStrokeColorDefaultBrush:=\u003cSolidColorBrush Color=\"#E8AFCA\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[12]":  {
+                                                                                           "value":  "CardStrokeColorDefaultSolidBrush:=\u003cSolidColorBrush Color=\"#E8AFCA\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[13]":  {
+                                                                                           "value":  "DividerStrokeColorDefaultBrush:=\u003cSolidColorBrush Color=\"#F2C9DC\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[14]":  {
+                                                                                           "value":  "ControlFillColorDefaultBrush:=\u003cSolidColorBrush Color=\"#FFF2F8\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[15]":  {
+                                                                                           "value":  "ControlFillColorSecondaryBrush:=\u003cSolidColorBrush Color=\"#FFEAF3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[16]":  {
+                                                                                           "value":  "ControlFillColorTertiaryBrush:=\u003cSolidColorBrush Color=\"#FFE0ED\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[17]":  {
+                                                                                           "value":  "ControlFillColorDisabledBrush:=\u003cSolidColorBrush Color=\"#FFF0F4\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[18]":  {
+                                                                                           "value":  "ControlFillColorInputActiveBrush:=\u003cSolidColorBrush Color=\"#FFFFFFFF\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[19]":  {
+                                                                                           "value":  "ControlStrokeColorDefaultBrush:=\u003cSolidColorBrush Color=\"#E0A5C0\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[20]":  {
+                                                                                           "value":  "ControlStrokeColorSecondaryBrush:=\u003cSolidColorBrush Color=\"#EDC1D6\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[21]":  {
+                                                                                           "value":  "ControlSolidFillColorDefaultBrush:=\u003cSolidColorBrush Color=\"#FFF7FB\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[22]":  {
+                                                                                           "value":  "SubtleFillColorSecondaryBrush:=\u003cSolidColorBrush Color=\"#1AFF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[23]":  {
+                                                                                           "value":  "SubtleFillColorTertiaryBrush:=\u003cSolidColorBrush Color=\"#0DFF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[24]":  {
+                                                                                           "value":  "SubtleFillColorTransparentBrush:=\u003cSolidColorBrush Color=\"#00FF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[25]":  {
+                                                                                           "value":  "TextFillColorPrimaryBrush:=\u003cSolidColorBrush Color=\"#4A0E2A\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[26]":  {
+                                                                                           "value":  "TextFillColorSecondaryBrush:=\u003cSolidColorBrush Color=\"#7E2850\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[27]":  {
+                                                                                           "value":  "TextFillColorTertiaryBrush:=\u003cSolidColorBrush Color=\"#A8577B\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[28]":  {
+                                                                                           "value":  "TextFillColorDisabledBrush:=\u003cSolidColorBrush Color=\"#C99BB2\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[29]":  {
+                                                                                           "value":  "TextOnAccentFillColorPrimaryBrush:=\u003cSolidColorBrush Color=\"#FFFFFFFF\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[30]":  {
+                                                                                           "value":  "TextOnAccentFillColorSecondaryBrush:=\u003cSolidColorBrush Color=\"#E6FFFFFF\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[31]":  {
+                                                                                           "value":  "TextOnAccentFillColorDisabledBrush:=\u003cSolidColorBrush Color=\"#99FFFFFF\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[32]":  {
+                                                                                           "value":  "AccentFillColorDefaultBrush:=\u003cSolidColorBrush Color=\"#FF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[33]":  {
+                                                                                           "value":  "AccentFillColorSecondaryBrush:=\u003cSolidColorBrush Color=\"#FF6DB2\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[34]":  {
+                                                                                           "value":  "AccentFillColorTertiaryBrush:=\u003cSolidColorBrush Color=\"#FF8FC4\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[35]":  {
+                                                                                           "value":  "AccentFillColorDisabledBrush:=\u003cSolidColorBrush Color=\"#F4BBD5\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[36]":  {
+                                                                                           "value":  "AccentTextFillColorPrimaryBrush:=\u003cSolidColorBrush Color=\"#C2185B\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[37]":  {
+                                                                                           "value":  "AccentTextFillColorSecondaryBrush:=\u003cSolidColorBrush Color=\"#D93A79\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[38]":  {
+                                                                                           "value":  "AccentTextFillColorTertiaryBrush:=\u003cSolidColorBrush Color=\"#E86BA0\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[39]":  {
+                                                                                           "value":  "AccentTextFillColorDisabledBrush:=\u003cSolidColorBrush Color=\"#C99BB2\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[40]":  {
+                                                                                           "value":  "NavigationViewDefaultPaneBackground:=\u003cSolidColorBrush Color=\"#FFF0F7\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[41]":  {
+                                                                                           "value":  "NavigationViewExpandedPaneBackground:=\u003cSolidColorBrush Color=\"#FFF0F7\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[42]":  {
+                                                                                           "value":  "NavigationViewTopPaneBackground:=\u003cSolidColorBrush Color=\"#FFF0F7\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[43]":  {
+                                                                                           "value":  "NavigationViewContentBackground:=\u003cSolidColorBrush Color=\"#FFF9FC\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[44]":  {
+                                                                                           "value":  "NavigationViewContentGridBorderBrush:=\u003cSolidColorBrush Color=\"#F2C9DC\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[45]":  {
+                                                                                           "value":  "NavigationViewItemBackgroundSelected:=\u003cSolidColorBrush Color=\"#2EFF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[46]":  {
+                                                                                           "value":  "NavigationViewItemBackgroundSelectedPointerOver:=\u003cSolidColorBrush Color=\"#3DFF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[47]":  {
+                                                                                           "value":  "NavigationViewItemBackgroundSelectedPressed:=\u003cSolidColorBrush Color=\"#4DFF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[48]":  {
+                                                                                           "value":  "NavigationViewItemBackgroundPointerOver:=\u003cSolidColorBrush Color=\"#1AFF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[49]":  {
+                                                                                           "value":  "NavigationViewItemForegroundSelected:=\u003cSolidColorBrush Color=\"#C2185B\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[50]":  {
+                                                                                           "value":  "NavigationViewItemForegroundSelectedPointerOver:=\u003cSolidColorBrush Color=\"#C2185B\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[51]":  {
+                                                                                           "value":  "NavigationViewItemForegroundPointerOver:=\u003cSolidColorBrush Color=\"#4A0E2A\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[52]":  {
+                                                                                           "value":  "ListViewItemBackgroundSelected:=\u003cSolidColorBrush Color=\"#2EFF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[53]":  {
+                                                                                           "value":  "ListViewItemBackgroundSelectedPointerOver:=\u003cSolidColorBrush Color=\"#3DFF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[54]":  {
+                                                                                           "value":  "ListViewItemBackgroundSelectedPressed:=\u003cSolidColorBrush Color=\"#4DFF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[55]":  {
+                                                                                           "value":  "ListViewItemBackgroundPointerOver:=\u003cSolidColorBrush Color=\"#1AFF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[56]":  {
+                                                                                           "value":  "TextControlBackground:=\u003cSolidColorBrush Color=\"#FFFFFFFF\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[57]":  {
+                                                                                           "value":  "TextControlBackgroundPointerOver:=\u003cSolidColorBrush Color=\"#FFFBFE\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[58]":  {
+                                                                                           "value":  "TextControlBackgroundFocused:=\u003cSolidColorBrush Color=\"#FFFFFFFF\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[59]":  {
+                                                                                           "value":  "TextControlBorderBrush:=\u003cSolidColorBrush Color=\"#E0A5C0\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[60]":  {
+                                                                                           "value":  "TextControlBorderBrushPointerOver:=\u003cSolidColorBrush Color=\"#DA8FB4\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[61]":  {
+                                                                                           "value":  "TextControlBorderBrushFocused:=\u003cSolidColorBrush Color=\"#FF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[62]":  {
+                                                                                           "value":  "TextControlForeground:=\u003cSolidColorBrush Color=\"#4A0E2A\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[63]":  {
+                                                                                           "value":  "TextControlForegroundPointerOver:=\u003cSolidColorBrush Color=\"#4A0E2A\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[64]":  {
+                                                                                           "value":  "TextControlForegroundFocused:=\u003cSolidColorBrush Color=\"#4A0E2A\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[65]":  {
+                                                                                           "value":  "TextControlPlaceholderForeground:=\u003cSolidColorBrush Color=\"#A8577B\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[66]":  {
+                                                                                           "value":  "ComboBoxBackground:=\u003cSolidColorBrush Color=\"#FFFFFFFF\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[67]":  {
+                                                                                           "value":  "ComboBoxBackgroundPointerOver:=\u003cSolidColorBrush Color=\"#FFFBFE\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[68]":  {
+                                                                                           "value":  "ComboBoxBackgroundPressed:=\u003cSolidColorBrush Color=\"#FFF0F7\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[69]":  {
+                                                                                           "value":  "ComboBoxBorderBrush:=\u003cSolidColorBrush Color=\"#E0A5C0\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[70]":  {
+                                                                                           "value":  "ComboBoxBorderBrushPointerOver:=\u003cSolidColorBrush Color=\"#DA8FB4\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[71]":  {
+                                                                                           "value":  "ComboBoxBorderBrushPressed:=\u003cSolidColorBrush Color=\"#C9749F\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[72]":  {
+                                                                                           "value":  "ComboBoxForeground:=\u003cSolidColorBrush Color=\"#4A0E2A\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[73]":  {
+                                                                                           "value":  "ButtonBackground:=\u003cSolidColorBrush Color=\"#FFF2F8\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[74]":  {
+                                                                                           "value":  "ButtonBackgroundPointerOver:=\u003cSolidColorBrush Color=\"#FFE7F2\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[75]":  {
+                                                                                           "value":  "ButtonBackgroundPressed:=\u003cSolidColorBrush Color=\"#FFD6E9\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[76]":  {
+                                                                                           "value":  "ButtonBackgroundDisabled:=\u003cSolidColorBrush Color=\"#FFF0F4\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[77]":  {
+                                                                                           "value":  "ButtonForeground:=\u003cSolidColorBrush Color=\"#4A0E2A\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[78]":  {
+                                                                                           "value":  "ButtonForegroundPointerOver:=\u003cSolidColorBrush Color=\"#4A0E2A\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[79]":  {
+                                                                                           "value":  "ButtonForegroundPressed:=\u003cSolidColorBrush Color=\"#4A0E2A\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[80]":  {
+                                                                                           "value":  "ButtonForegroundDisabled:=\u003cSolidColorBrush Color=\"#C99BB2\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[81]":  {
+                                                                                           "value":  "ButtonBorderBrush:=\u003cSolidColorBrush Color=\"#E0A5C0\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[82]":  {
+                                                                                           "value":  "ButtonBorderBrushPointerOver:=\u003cSolidColorBrush Color=\"#DA8FB4\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[83]":  {
+                                                                                           "value":  "ButtonBorderBrushPressed:=\u003cSolidColorBrush Color=\"#C9749F\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[84]":  {
+                                                                                           "value":  "ButtonBorderBrushDisabled:=\u003cSolidColorBrush Color=\"#EDC1D6\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[85]":  {
+                                                                                           "value":  "ToggleSwitchFillOn:=\u003cSolidColorBrush Color=\"#FF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[86]":  {
+                                                                                           "value":  "ToggleSwitchFillOnPointerOver:=\u003cSolidColorBrush Color=\"#FF6DB2\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[87]":  {
+                                                                                           "value":  "ToggleSwitchFillOnPressed:=\u003cSolidColorBrush Color=\"#E63C90\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[88]":  {
+                                                                                           "value":  "ToggleSwitchFillOnDisabled:=\u003cSolidColorBrush Color=\"#F4BBD5\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[89]":  {
+                                                                                           "value":  "ToggleSwitchStrokeOn:=\u003cSolidColorBrush Color=\"#FF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[90]":  {
+                                                                                           "value":  "ToggleSwitchStrokeOff:=\u003cSolidColorBrush Color=\"#A8577B\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[91]":  {
+                                                                                           "value":  "ToggleSwitchKnobFillOn:=\u003cSolidColorBrush Color=\"#FFFFFFFF\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[92]":  {
+                                                                                           "value":  "ToggleSwitchKnobFillOff:=\u003cSolidColorBrush Color=\"#FFFFFFFF\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[93]":  {
+                                                                                           "value":  "SliderTrackValueFill:=\u003cSolidColorBrush Color=\"#FF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[94]":  {
+                                                                                           "value":  "SliderTrackValueFillPointerOver:=\u003cSolidColorBrush Color=\"#FF6DB2\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[95]":  {
+                                                                                           "value":  "SliderTrackValueFillPressed:=\u003cSolidColorBrush Color=\"#E63C90\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[96]":  {
+                                                                                           "value":  "SliderThumbBackground:=\u003cSolidColorBrush Color=\"#FF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[97]":  {
+                                                                                           "value":  "SliderThumbBackgroundPointerOver:=\u003cSolidColorBrush Color=\"#FF6DB2\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[98]":  {
+                                                                                           "value":  "SliderThumbBackgroundPressed:=\u003cSolidColorBrush Color=\"#E63C90\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[99]":  {
+                                                                                           "value":  "ProgressBarForeground:=\u003cSolidColorBrush Color=\"#FF4FA3\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "themeResourceVariables[100]":  {
+                                                                                            "value":  "ProgressBarBackground:=\u003cSolidColorBrush Color=\"#F4BBD5\" /\u003e",
+                                                                                            "type":  "String"
+                                                                                        },
+                                                        "themeResourceVariables[101]":  {
+                                                                                            "value":  "FocusStrokeColorOuterBrush:=\u003cSolidColorBrush Color=\"#FF4FA3\" /\u003e",
+                                                                                            "type":  "String"
+                                                                                        },
+                                                        "themeResourceVariables[102]":  {
+                                                                                            "value":  "FocusStrokeColorInnerBrush:=\u003cSolidColorBrush Color=\"#FFFFFFFF\" /\u003e",
+                                                                                            "type":  "String"
+                                                                                        },
+                                                        "controlStyles[0].target":  {
+                                                                                        "value":  "SystemSettings.View.RootPage",
+                                                                                        "type":  "String"
+                                                                                    },
+                                                        "controlStyles[0].styles[0]":  {
+                                                                                           "value":  "Background:=\u003cSolidColorBrush Color=\"#FFF6FA\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "controlStyles[1].target":  {
+                                                                                        "value":  "Microsoft.UI.Xaml.Controls.NavigationView#PermanentNavigationView",
+                                                                                        "type":  "String"
+                                                                                    },
+                                                        "controlStyles[1].styles[0]":  {
+                                                                                           "value":  "Background:=\u003cSolidColorBrush Color=\"#FFF0F7\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "controlStyles[2].target":  {
+                                                                                        "value":  "Frame#PermanentNavRootFrame",
+                                                                                        "type":  "String"
+                                                                                    },
+                                                        "controlStyles[2].styles[0]":  {
+                                                                                           "value":  "Background:=\u003cSolidColorBrush Color=\"#FFF9FC\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       },
+                                                        "controlStyles[3].target":  {
+                                                                                        "value":  "Grid#AppTitleBar",
+                                                                                        "type":  "String"
+                                                                                    },
+                                                        "controlStyles[3].styles[0]":  {
+                                                                                           "value":  "Background:=\u003cSolidColorBrush Color=\"#FFF0F7\" /\u003e",
+                                                                                           "type":  "String"
+                                                                                       }
+                                                    }
+                                   }
+}
