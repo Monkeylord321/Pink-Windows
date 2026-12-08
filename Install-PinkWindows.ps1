@@ -289,8 +289,10 @@ foreach ($id in $modIds) {
   if (-not (Test-Path -LiteralPath $source)) { throw "Missing mod source: $source" }
   $version = [string]$manifest.$id.version
   $out = Join-Path $Mods64 ($id + '_pink.dll')
+  Log ('  compiling ' + $id + ' ...')
   & (Join-Path $ToolsDir 'Compile-Mod.ps1') -Source $source -Id $id -Version $version -Out $out
   Copy-Item -LiteralPath $source -Destination (Join-Path $ModsSource ($id + '.wh.cpp')) -Force
+  Log ('  compiled ' + (Split-Path $out -Leaf))
 }
 
 # --------------------------------------------------------- 4. register mods ---
@@ -610,5 +612,5 @@ Log ('  wallpaper=' + (Get-ItemProperty $desk).WallPaper)
 
 Log ''
 Log 'Pink Windows is installed.'
-Log 'Log file: ' + $LogPath
+Log ('Log file: ' + $LogPath)
 Log 'If the taskbar or Start menu still looks default, sign out and back in once.'
