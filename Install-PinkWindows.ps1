@@ -138,11 +138,40 @@ function Backup-Registry([string]$RegPath, [string]$FileName) {
     Log ('  backup already exists: ' + $FileName)
     return
   }
-  $null = & reg.exe export $RegPath $out /y 2>&1
-  if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $out)) {
-    Log ('  saved ' + $FileName)
-  } else {
-    Warn ('  could not export ' + $RegPath)
+
+  # Use redirected files rather than PowerShell's native stderr stream.
+  # In Windows PowerShell 5.1, redirecting a native command's stderr with
+  # 2>&1 can create a NativeCommandError record and terminate this script
+  # when the global $ErrorActionPreference is set to Stop.
+  $stdout = Join-Path $BackupDir ($FileName + '.stdout.tmp')
+  $stderr = Join-Path $BackupDir ($FileName + '.stderr.tmp')
+
+  try {
+    $arguments = 'export "{0}" "{1}" /y' -f $RegPath, $out
+    $process = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\\reg.exe') `
+      -ArgumentList $arguments -Wait -PassThru -NoNewWindow `
+      -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+
+    if ($process.ExitCode -eq 0 -and (Test-Path -LiteralPath $out)) {
+      Log ('  saved ' + $FileName)
+    } else {
+      $detail = ''
+      if (Test-Path -LiteralPath $stderr) {
+        $detail = (Get-Content -LiteralPath $stderr -Raw -ErrorAction SilentlyContinue).Trim()
+      }
+      if ($detail) {
+        Warn ('  skipped unavailable registry key ' + $RegPath + ': ' + $detail)
+      } else {
+        Warn ('  skipped unavailable registry key ' + $RegPath + ' (reg.exe exit code ' + $process.ExitCode + ')')
+      }
+      if (Test-Path -LiteralPath $out) {
+        Remove-Item -LiteralPath $out -Force -ErrorAction SilentlyContinue
+      }
+    }
+  } catch {
+    Warn ('  registry backup failed for ' + $RegPath + ': ' + $_.Exception.Message)
+  } finally {
+    Remove-Item -LiteralPath $stdout, $stderr -Force -ErrorAction SilentlyContinue
   }
 }
 
