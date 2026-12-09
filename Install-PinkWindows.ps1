@@ -148,7 +148,7 @@ function Backup-Registry([string]$RegPath, [string]$FileName) {
 
   try {
     $arguments = 'export "{0}" "{1}" /y' -f $RegPath, $out
-    $process = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\\reg.exe') `
+    $process = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\reg.exe') `
       -ArgumentList $arguments -Wait -PassThru -NoNewWindow `
       -RedirectStandardOutput $stdout -RedirectStandardError $stderr
 
