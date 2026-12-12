@@ -6,8 +6,8 @@
 .DESCRIPTION
   Installs Windhawk (offline package with the compiler), compiles and registers
   four Windhawk styler mods, applies the pink accent / theme / wallpaper,
-  recolors the Command Prompt (Windows Terminal + conhost fallback), and sets
-  the matching OpenCode theme.
+  installs the matching pink cursor scheme, recolors the Command Prompt
+  (Windows Terminal + conhost fallback), and sets the matching OpenCode theme.
 
   The script self-elevates: run it normally and accept the single UAC prompt.
 
@@ -253,16 +253,17 @@ $manifest = Get-Content -LiteralPath (Join-Path $ConfigDir 'mod-settings.json') 
 $modIds = @($manifest.PSObject.Properties.Name)
 
 # ------------------------------------------------------- 1. backup settings ---
-Step '1/9  Backing up current settings (first run only)'
+Step '1/10  Backing up current settings (first run only)'
 Backup-Registry 'HKCU\Software\Microsoft\Windows\DWM' 'dwm.reg'
 Backup-Registry 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent' 'accent.reg'
 Backup-Registry 'HKCU\Control Panel\Desktop' 'desktop.reg'
 Backup-Registry 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'personalize.reg'
+Backup-Registry 'HKCU\Control Panel\Cursors' 'cursors.reg'
 Backup-Registry 'HKCU\Console\%SystemRoot%_system32_cmd.exe' 'conhost-cmd.reg'
 Backup-Registry 'HKLM\SOFTWARE\Windhawk\Engine\Mods' 'windhawk-mods.reg'
 
 # ------------------------------------------------------- 2. install Windhawk ---
-Step '2/9  Installing Windhawk (engine + compiler)'
+Step '2/10  Installing Windhawk (engine + compiler)'
 
 if (Test-WindhawkCompiler) {
   Log '  Windhawk compiler already present - skipping installer'
@@ -310,7 +311,7 @@ if (-not $engineLib) { throw "windhawk.lib not found under $WindhawkDir\Engine" 
 Log ('  engine library: ' + $engineLib)
 
 # ------------------------------------------------------- 3. compile stylers ---
-Step '3/9  Compiling styler mods'
+Step '3/10  Compiling styler mods'
 New-Item -ItemType Directory -Force -Path $Mods64, $ModsSource | Out-Null
 
 foreach ($id in $modIds) {
@@ -325,7 +326,7 @@ foreach ($id in $modIds) {
 }
 
 # --------------------------------------------------------- 4. register mods ---
-Step '4/9  Registering styler mods and pink settings'
+Step '4/10  Registering styler mods and pink settings'
 
 foreach ($id in $modIds) {
   $mod = $manifest.$id
@@ -366,7 +367,7 @@ foreach ($id in $modIds) {
 }
 
 # --------------------------------------------------------- 5. wallpaper/theme ---
-Step '5/9  Applying wallpaper, theme file and pink accent'
+Step '5/10  Applying wallpaper, theme file and pink accent'
 
 $wallpaper = Join-Path $Root 'bubblegum-pink.jpg'
 if (-not (Test-Path -LiteralPath $wallpaper)) {
@@ -464,8 +465,20 @@ Set-Value $pers 'AppsUseLightTheme'    1 'DWord'
 Set-Value $pers 'SystemUsesLightTheme' 1 'DWord'
 Log ('  accent ABGR = 0x{0:X8}' -f $accentAbgr)
 
-# ------------------------------------------------------ 6. Command Prompt ---
-Step '6/9  Recoloring the Command Prompt'
+# ------------------------------------------------------------ 6. cursors -----
+Step '6/10  Installing the pink cursor scheme'
+
+$cursorScript = Join-Path $ToolsDir 'New-PinkCursors.ps1'
+if (Test-Path -LiteralPath $cursorScript) {
+  $cursorDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Cursors\Pink Windows'
+  & $cursorScript -OutDir $cursorDir -Apply -ContactSheet '' | Out-Null
+  Log ('  cursors -> ' + $cursorDir)
+} else {
+  Warn '  New-PinkCursors.ps1 not found - skipping cursors'
+}
+
+# ------------------------------------------------------ 7. Command Prompt ---
+Step '7/10  Recoloring the Command Prompt'
 
 $scheme = [ordered]@{
   name                = 'Pink Bubblegum'
@@ -566,8 +579,8 @@ Set-Value $conhost 'QuickEdit' 1 'DWord'
 Set-Value $conhost 'InsertMode' 1 'DWord'
 Log '  conhost: pink palette written for cmd.exe'
 
-# ------------------------------------------------------------- 7. OpenCode ---
-Step '7/9  Applying the OpenCode pink theme'
+# ------------------------------------------------------------- 8. OpenCode ---
+Step '8/10  Applying the OpenCode pink theme'
 
 $ocDir = Join-Path $env:USERPROFILE '.config\opencode'
 $ocThemes = Join-Path $ocDir 'themes'
@@ -592,8 +605,8 @@ $cli | Add-Member -NotePropertyName 'theme' -NotePropertyValue ([pscustomobject]
 Save-Json $ocCli $cli
 Log '  OpenCode theme installed (restart OpenCode to see it)'
 
-# ------------------------------------------------------- 8. restart engine ---
-Step '8/9  Restarting Windhawk and the shell'
+# ------------------------------------------------------- 9. restart engine ---
+Step '9/10  Restarting Windhawk and the shell'
 
 $svc = Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'Windhawk' -or $_.DisplayName -like 'Windhawk*' } | Select-Object -First 1
 if ($svc) {
@@ -623,8 +636,8 @@ if (-not $NoShellRestart) {
   Log '  shell restart skipped (-NoShellRestart)'
 }
 
-# ---------------------------------------------------------- 9. verification ---
-Step '9/9  Verification'
+# --------------------------------------------------------- 10. verification ---
+Step '10/10  Verification'
 
 foreach ($id in $modIds) {
   $key = 'HKLM:\SOFTWARE\Windhawk\Engine\Mods\' + $id
@@ -638,6 +651,11 @@ $d = Get-ItemProperty $dwm
 Log ('  AccentColor=0x{0:X8}  ColorizationColor=0x{1:X8}' -f ([uint32]$d.AccentColor), ([uint32]$d.ColorizationColor))
 Log ('  theme=' + (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes').CurrentTheme)
 Log ('  wallpaper=' + (Get-ItemProperty $desk).WallPaper)
+
+$cur = Get-ItemProperty 'HKCU:\Control Panel\Cursors' -ErrorAction SilentlyContinue
+$curArrow = $cur.Arrow
+$curOk = $curArrow -and (Test-Path -LiteralPath $curArrow)
+Log ('  cursor scheme=' + $cur.'(default)' + ' [' + $(if ($curOk) { 'ok' } else { 'MISSING' }) + ']')
 
 Log ''
 Log 'Pink Windows is installed.'

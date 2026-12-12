@@ -5,8 +5,9 @@
 
 .DESCRIPTION
   Deletes the four Windhawk styler mods, restores the registry backups taken by
-  the installer, restores Windows Terminal / OpenCode config backups, and
-  restarts the Windhawk service and shell.
+  the installer (including the previous cursor scheme), restores Windows
+  Terminal / OpenCode config backups, and restarts the Windhawk service and
+  shell.
 
   Self-elevates: run it normally and accept the single UAC prompt.
 #>
@@ -98,6 +99,7 @@ $map = @(
   @{ File = 'accent.reg';        Reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent' },
   @{ File = 'desktop.reg';       Reg = 'HKCU\Control Panel\Desktop' },
   @{ File = 'personalize.reg';   Reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' },
+  @{ File = 'cursors.reg';       Reg = 'HKCU\Control Panel\Cursors' },
   @{ File = 'conhost-cmd.reg';   Reg = 'HKCU\Console\%SystemRoot%_system32_cmd.exe' },
   @{ File = 'windhawk-mods.reg'; Reg = 'HKLM\SOFTWARE\Windhawk\Engine\Mods' }
 )
@@ -109,6 +111,31 @@ foreach ($m in $map) {
   } else {
     Log ('  no backup for ' + $m.File)
   }
+}
+
+# If the cursor backup was missing or points at deleted files, fall back to
+# the stock Windows Aero scheme so the pointer never becomes invisible.
+$curKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Cursors', $true)
+if ($curKey) {
+  $arrow = $curKey.GetValue('Arrow')
+  if (-not $arrow -or -not (Test-Path -LiteralPath $arrow)) {
+    $fallback = [ordered]@{
+      Arrow = 'aero_arrow.cur'; Help = 'aero_helpsel.cur'; AppStarting = 'aero_working.ani'
+      Wait = 'aero_busy.ani'; Crosshair = ''; IBeam = ''; NWPen = 'aero_pen.cur'
+      No = 'aero_unavail.cur'; SizeNS = 'aero_ns.cur'; SizeWE = 'aero_ew.cur'
+      SizeNWSE = 'aero_nwse.cur'; SizeNESW = 'aero_nesw.cur'; SizeAll = 'aero_move.cur'
+      UpArrow = 'aero_up.cur'; Hand = 'aero_link.cur'; Pin = 'aero_pin.cur'
+      Person = 'aero_person.cur'
+    }
+    foreach ($name in $fallback.Keys) {
+      $file = $fallback[$name]
+      $value = if ($file) { Join-Path $env:WINDIR ('Cursors\' + $file) } else { '' }
+      $curKey.SetValue($name, $value, [Microsoft.Win32.RegistryValueKind]::String)
+    }
+    $curKey.SetValue('', 'Windows Aero', [Microsoft.Win32.RegistryValueKind]::String)
+    Log '  previous cursor scheme unavailable - restored Windows Aero'
+  }
+  $curKey.Close()
 }
 
 # ------------------------------------------------------------ restore files ---
@@ -137,14 +164,27 @@ if (Test-Path -LiteralPath $themeFile) { Remove-Item -LiteralPath $themeFile -Fo
 $desk = Get-ItemProperty 'HKCU:\Control Panel\Desktop' -ErrorAction SilentlyContinue
 if ($desk -and $desk.WallPaper -and (Test-Path -LiteralPath $desk.WallPaper)) {
   Add-Type -TypeDefinition @'
+using System;
 using System.Runtime.InteropServices;
 public static class PinkWindowsUnwall {
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     public static extern int SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni);
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);
 }
 '@
   $null = [PinkWindowsUnwall]::SystemParametersInfo(20, 0, $desk.WallPaper, 3)
   Log '  wallpaper restored'
+}
+
+# Re-apply the restored cursor scheme so the change takes effect immediately.
+$null = [PinkWindowsUnwall]::SystemParametersInfo([uint32]0x0057, [uint32]0, [IntPtr]::Zero, [uint32]3)
+Log '  cursor scheme re-applied'
+
+$cursorDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Cursors\Pink Windows'
+if (Test-Path -LiteralPath $cursorDir) {
+  Remove-Item -LiteralPath $cursorDir -Recurse -Force
+  Log '  pink cursor files removed'
 }
 
 # --------------------------------------------------------------- restart ------
