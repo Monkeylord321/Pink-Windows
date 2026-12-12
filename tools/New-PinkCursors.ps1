@@ -1,15 +1,18 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-  Generates and optionally applies the Pink Windows cursor set.
+  Recolors the stock Windows Aero cursors pink and optionally applies them.
 
 .DESCRIPTION
-  Draws every standard Windows cursor role in the Pink Windows palette, writes
-  multi-resolution .cur files (32 px and 48 px), and can register them as the
-  current user's cursor scheme.
+  Takes the cursor files from the built-in "Windows Aero" scheme, keeps their
+  exact shapes, hot spots and animation frames, and maps every pixel onto the
+  Pink Windows palette. No cursor artwork is redrawn.
+
+  The result is written as a complete cursor scheme in OutDir and, with -Apply,
+  registered as the current user's active scheme.
 
 .PARAMETER OutDir
-  Directory that receives the .cur files.
+  Directory that receives the recolored .cur / .ani files.
 
 .PARAMETER Apply
   Register the generated cursors in HKCU and activate them immediately.
@@ -27,341 +30,486 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
-$Deep   = [Drawing.ColorTranslator]::FromHtml('#C2185B')
-$Hot    = [Drawing.ColorTranslator]::FromHtml('#FF4FA3')
-$Soft   = [Drawing.ColorTranslator]::FromHtml('#FFB6D9')
-$Pale   = [Drawing.ColorTranslator]::FromHtml('#FFE4F1')
-$White  = [Drawing.Color]::White
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 
-# ------------------------------------------------------------- primitives ----
-function New-Pen([Drawing.Color]$Color, [double]$Width) {
-  $p = [Drawing.Pen]::new($Color, [float]$Width)
-  $p.LineJoin = [Drawing.Drawing2D.LineJoin]::Round
-  $p.StartCap = [Drawing.Drawing2D.LineCap]::Round
-  $p.EndCap   = [Drawing.Drawing2D.LineCap]::Round
-  return $p
-}
-
-function Draw-FilledPath($g, $path, [double]$s, [Drawing.Color]$fill) {
-  $white = New-Pen ([Drawing.Color]::FromArgb(235, 255, 255, 255)) (4.0 * $s)
-  $g.DrawPath($white, $path)
-  $deep = New-Pen $Deep (2.4 * $s)
-  $g.DrawPath($deep, $path)
-  $brush = [Drawing.SolidBrush]::new($fill)
-  $g.FillPath($brush, $path)
-  $brush.Dispose(); $white.Dispose(); $deep.Dispose()
-}
-
-function Draw-FillOnly($g, $pts, [double]$s, [Drawing.Color]$fill) {
-  $pf = [Drawing.PointF[]]::new($pts.Count)
-  for ($i = 0; $i -lt $pts.Count; $i++) {
-    $pf[$i] = [Drawing.PointF]::new([float]($pts[$i][0] * $s), [float]($pts[$i][1] * $s))
-  }
-  $path = [Drawing.Drawing2D.GraphicsPath]::new()
-  $path.AddPolygon($pf)
-  $path.CloseFigure()
-  $brush = [Drawing.SolidBrush]::new($fill)
-  $g.FillPath($brush, $path)
-  $brush.Dispose(); $path.Dispose()
-}
-
-function Draw-FilledPolygon($g, $pts, [double]$s, [Drawing.Color]$fill) {
-  $pf = [Drawing.PointF[]]::new($pts.Count)
-  for ($i = 0; $i -lt $pts.Count; $i++) {
-    $pf[$i] = [Drawing.PointF]::new([float]($pts[$i][0] * $s), [float]($pts[$i][1] * $s))
-  }
-  $path = [Drawing.Drawing2D.GraphicsPath]::new()
-  $path.AddPolygon($pf)
-  $path.CloseFigure()
-  Draw-FilledPath $g $path $s $fill
-  $path.Dispose()
-}
-
-function Draw-FilledEllipse($g, [double]$x, [double]$y, [double]$w, [double]$h, [double]$s, [Drawing.Color]$fill) {
-  $path = [Drawing.Drawing2D.GraphicsPath]::new()
-  $path.AddEllipse([float]($x * $s), [float]($y * $s), [float]($w * $s), [float]($h * $s))
-  Draw-FilledPath $g $path $s $fill
-  $path.Dispose()
-}
-
-function Draw-CasedLine($g, [double]$x1, [double]$y1, [double]$x2, [double]$y2, [double]$s, [double]$width, [Drawing.Color]$core) {
-  $white = New-Pen ([Drawing.Color]::FromArgb(235, 255, 255, 255)) (($width + 2.6) * $s)
-  $deep  = New-Pen $Deep (($width + 1.3) * $s)
-  $hot   = New-Pen $core ($width * $s)
-  $g.DrawLine($white, [float]($x1 * $s), [float]($y1 * $s), [float]($x2 * $s), [float]($y2 * $s))
-  $g.DrawLine($deep,  [float]($x1 * $s), [float]($y1 * $s), [float]($x2 * $s), [float]($y2 * $s))
-  $g.DrawLine($hot,   [float]($x1 * $s), [float]($y1 * $s), [float]($x2 * $s), [float]($y2 * $s))
-  $white.Dispose(); $deep.Dispose(); $hot.Dispose()
-}
-
-# --------------------------------------------------------------- drawings ----
-function Draw-ArrowShape($g, [double]$s) {
-  Draw-FilledPolygon $g @(
-    @(3, 2), @(3, 26), @(10, 19), @(14, 29), @(19, 27), @(15, 18), @(25, 18)
-  ) $s $Hot
-  $hl = New-Pen ([Drawing.Color]::FromArgb(160, 255, 255, 255)) (1.1 * $s)
-  $g.DrawLine($hl, [float](5 * $s), [float](5 * $s), [float](5 * $s), [float](18 * $s))
-  $hl.Dispose()
-}
-
-function Draw-HourglassShape($g, [double]$s) {
-  Draw-FilledPolygon $g @(
-    @(8, 5), @(24, 5), @(17.5, 16), @(24, 27), @(8, 27), @(14.5, 16)
-  ) $s $Soft
-  Draw-FillOnly $g @(@(9.6, 7.2), @(22.4, 7.2), @(16.4, 14.6)) $s $Hot
-  Draw-FillOnly $g @(@(16.4, 17.4), @(22.4, 24.8), @(9.6, 24.8)) $s $Hot
-}
-
-function Draw-DoubleArrow($g, [double]$s, [double]$angle) {
-  $state = $g.Save()
-  $g.TranslateTransform([float](16 * $s), [float](16 * $s))
-  $g.RotateTransform([float]$angle)
-  $g.TranslateTransform([float](-16 * $s), [float](-16 * $s))
-  Draw-FilledPolygon $g @(
-    @(16, 2), @(9, 11), @(13, 11), @(13, 21), @(9, 21),
-    @(16, 30), @(23, 21), @(19, 21), @(19, 11), @(23, 11)
-  ) $s $Hot
-  $g.Restore($state)
-}
-
-function Draw-HandShape($g, [double]$s) {
-  Draw-FilledEllipse $g 8 16 16 12 $s $Pale
-  Draw-FilledPolygon $g @(@(13, 4), @(19, 4), @(19, 19), @(13, 19)) $s $Pale
-  Draw-FilledEllipse $g 6 14 7 11 $s $Pale
-  Draw-FilledPolygon $g @(@(20, 17), @(23, 17), @(23, 25), @(20, 25)) $s $Pale
-  Draw-FilledPolygon $g @(@(23, 18), @(26, 18), @(26, 25), @(23, 25)) $s $Pale
-  Draw-FilledPolygon $g @(@(10, 25), @(24, 25), @(24, 30), @(10, 30)) $s $Hot
-}
-
-function Draw-CursorShape([string]$Role, $g, [double]$s) {
-  switch ($Role) {
-    'Arrow' {
-      Draw-ArrowShape $g $s
-    }
-    'Help' {
-      Draw-ArrowShape $g $s
-      Draw-FilledEllipse $g 19 19 12 12 $s $Pale
-      $font = [Drawing.Font]::new('Segoe UI', [float](11 * $s), [Drawing.FontStyle]::Bold, [Drawing.GraphicsUnit]::Pixel)
-      $fmt = [Drawing.StringFormat]::new()
-      $fmt.Alignment = [Drawing.StringAlignment]::Center
-      $fmt.LineAlignment = [Drawing.StringAlignment]::Center
-      $brush = [Drawing.SolidBrush]::new($Deep)
-      $rect = [Drawing.RectangleF]::new([float](19 * $s), [float](19 * $s), [float](12 * $s), [float](12 * $s))
-      $g.DrawString('?', $font, $brush, $rect, $fmt)
-      $brush.Dispose(); $fmt.Dispose(); $font.Dispose()
-    }
-    'AppStarting' {
-      Draw-ArrowShape $g $s
-      $state = $g.Save()
-      $g.TranslateTransform([float](18 * $s), [float](18 * $s))
-      $g.ScaleTransform([float]0.4, [float]0.4)
-      Draw-HourglassShape $g $s
-      $g.Restore($state)
-    }
-    'Wait' {
-      Draw-HourglassShape $g $s
-    }
-    'Crosshair' {
-      Draw-CasedLine $g 16 2 16 12 $s 1.3 $Hot
-      Draw-CasedLine $g 16 20 16 30 $s 1.3 $Hot
-      Draw-CasedLine $g 2 16 12 16 $s 1.3 $Hot
-      Draw-CasedLine $g 20 16 30 16 $s 1.3 $Hot
-      Draw-FilledEllipse $g 14 14 4 4 $s $Hot
-    }
-    'IBeam' {
-      Draw-CasedLine $g 16 5 16 27 $s 1.2 $Hot
-      Draw-CasedLine $g 11 5 21 5 $s 1.2 $Hot
-      Draw-CasedLine $g 11 27 21 27 $s 1.2 $Hot
-    }
-    'NWPen' {
-      Draw-CasedLine $g 10 24 23 9 $s 4.0 $Soft
-      Draw-FilledPolygon $g @(@(7, 27), @(11, 21), @(14, 24)) $s $Hot
-      Draw-FilledEllipse $g 21 7 5 5 $s $Hot
-      $hl = New-Pen ([Drawing.Color]::FromArgb(160, 255, 255, 255)) (1.0 * $s)
-      $g.DrawLine($hl, [float](12 * $s), [float](23 * $s), [float](22 * $s), [float](10 * $s))
-      $hl.Dispose()
-    }
-    'No' {
-      Draw-FilledEllipse $g 5 5 22 22 $s $Pale
-      Draw-CasedLine $g 9 9 23 23 $s 2.2 $Hot
-    }
-    'SizeNS'  { Draw-DoubleArrow $g $s 0 }
-    'SizeWE'  { Draw-DoubleArrow $g $s 90 }
-    'SizeNWSE'{ Draw-DoubleArrow $g $s 45 }
-    'SizeNESW'{ Draw-DoubleArrow $g $s -45 }
-    'SizeAll' {
-      Draw-DoubleArrow $g $s 0
-      Draw-DoubleArrow $g $s 90
-    }
-    'UpArrow' {
-      Draw-FilledPolygon $g @(
-        @(16, 3), @(8, 14), @(12, 14), @(12, 28), @(20, 28), @(20, 14), @(24, 14)
-      ) $s $Hot
-    }
-    'Hand' {
-      Draw-HandShape $g $s
-    }
-    'Pin' {
-      Draw-FilledEllipse $g 10 5 12 12 $s $Hot
-      Draw-FilledPolygon $g @(@(13, 15), @(19, 15), @(19, 18), @(13, 18)) $s $Soft
-      Draw-CasedLine $g 16 18 16 30 $s 1.2 $Deep
-    }
-    'Person' {
-      Draw-ArrowShape $g $s
-      Draw-FilledEllipse $g 22 20 5 5 $s $Pale
-      Draw-FilledPolygon $g @(@(20, 25), @(28, 25), @(28, 30), @(20, 30)) $s $Pale
-    }
-    default { Draw-ArrowShape $g $s }
-  }
-}
-
-# ------------------------------------------------------------- CUR writer ----
-function Get-BgraTopDown([Drawing.Bitmap]$bmp) {
-  $w = $bmp.Width; $h = $bmp.Height
-  $rect = [Drawing.Rectangle]::new(0, 0, $w, $h)
-  $data = $bmp.LockBits($rect, [Drawing.Imaging.ImageLockMode]::ReadOnly, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
-  $stride = [Math]::Abs($data.Stride)
-  $raw = New-Object byte[] ($stride * $h)
-  [Runtime.InteropServices.Marshal]::Copy($data.Scan0, $raw, 0, $raw.Length)
-  $topDown = $data.Stride -gt 0
-  $bmp.UnlockBits($data)
-  if ($topDown) { return $raw }
-  $out = New-Object byte[] ($stride * $h)
-  for ($y = 0; $y -lt $h; $y++) {
-    [Array]::Copy($raw, (($h - 1 - $y) * $stride), $out, ($y * $stride), $stride)
-  }
-  return $out
-}
-
-function Write-CursorFile([string]$Path, [string]$Role, [int]$HotX, [int]$HotY) {
-  $sizes = @(32, 48)
-  $images = @()
-  foreach ($size in $sizes) {
-    $factor = 4
-    $big = [Drawing.Bitmap]::new($size * $factor, $size * $factor, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
-    $g = [Drawing.Graphics]::FromImage($big)
-    $g.SmoothingMode = [Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-    $g.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::HighQuality
-    $g.CompositingQuality = [Drawing.Drawing2D.CompositingQuality]::HighQuality
-    $g.Clear([Drawing.Color]::Transparent)
-    $s = ($size * $factor) / 32.0
-    Draw-CursorShape $Role $g $s
-    $g.Dispose()
-
-    $small = [Drawing.Bitmap]::new($size, $size, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
-    $gs = [Drawing.Graphics]::FromImage($small)
-    $gs.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-    $gs.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::HighQuality
-    $gs.CompositingQuality = [Drawing.Drawing2D.CompositingQuality]::HighQuality
-    $gs.DrawImage($big, 0, 0, $size, $size)
-    $gs.Dispose(); $big.Dispose()
-
-    $images += [pscustomobject]@{
-      Bitmap = $small
-      Size   = $size
-      HotX   = [int][Math]::Round($HotX * $size / 32.0)
-      HotY   = [int][Math]::Round($HotY * $size / 32.0)
-    }
-  }
-
-  $blobs = [System.Collections.Generic.List[byte[]]]::new()
-  foreach ($img in $images) {
-    $pixels = Get-BgraTopDown $img.Bitmap
-    $size   = $img.Size
-    $xorSize = $size * $size * 4
-    $andStride = [int]([Math]::Ceiling($size / 32.0) * 4)
-    $andSize = $andStride * $size
-
-    $ms = [IO.MemoryStream]::new()
-    $bw = [IO.BinaryWriter]::new($ms)
-    $bw.Write([uint32]40)
-    $bw.Write([int32]$size)
-    $bw.Write([int32]($size * 2))
-    $bw.Write([uint16]1)
-    $bw.Write([uint16]32)
-    $bw.Write([uint32]0)
-    $bw.Write([uint32]$xorSize)
-    $bw.Write([int32]0); $bw.Write([int32]0); $bw.Write([uint32]0); $bw.Write([uint32]0)
-
-    for ($row = 0; $row -lt $size; $row++) {
-      $srcRow = $size - 1 - $row
-      $bw.Write($pixels, ($srcRow * $size * 4), ($size * 4))
+public static class PinkCursorRecolor
+{
+    private class Entry
+    {
+        public int W;
+        public int H;
+        public int HotX;
+        public int HotY;
+        public byte[] Blob;
     }
 
-    $and = New-Object byte[] $andSize
-    for ($row = 0; $row -lt $size; $row++) {
-      $srcRow = $size - 1 - $row
-      for ($x = 0; $x -lt $size; $x++) {
-        $a = $pixels[(($srcRow * $size + $x) * 4) + 3]
-        if ($a -eq 0) {
-          $and[($row * $andStride) + [int][Math]::Floor($x / 8)] = $and[($row * $andStride) + [int][Math]::Floor($x / 8)] -bor (0x80 -shr ($x % 8))
+    private class Chunk
+    {
+        public string Id;
+        public byte[] Data;
+    }
+
+    public static byte[] Recolor(byte[] src)
+    {
+        if (src == null || src.Length < 12)
+            return src;
+
+        if (src[0] == (byte)'R' && src[1] == (byte)'I' && src[2] == (byte)'F' && src[3] == (byte)'F' &&
+            src[8] == (byte)'A' && src[9] == (byte)'C' && src[10] == (byte)'O' && src[11] == (byte)'N')
+            return RecolorAni(src);
+
+        return RecolorCur(src);
+    }
+
+    private static byte[] RecolorCur(byte[] src)
+    {
+        if (src.Length < 6)
+            return src;
+
+        int type = BitConverter.ToUInt16(src, 2);
+        if (type != 1 && type != 2)
+            return src;
+
+        int count = BitConverter.ToUInt16(src, 4);
+        if (count <= 0 || 6 + count * 16 > src.Length)
+            return src;
+
+        List<Entry> entries = new List<Entry>();
+        for (int i = 0; i < count; i++)
+        {
+            int e = 6 + i * 16;
+            int w = src[e];
+            int h = src[e + 1];
+            if (w == 0) w = 256;
+            if (h == 0) h = 256;
+
+            Entry entry = new Entry();
+            entry.W = w;
+            entry.H = h;
+            entry.HotX = BitConverter.ToUInt16(src, e + 4);
+            entry.HotY = BitConverter.ToUInt16(src, e + 6);
+
+            int size = (int)BitConverter.ToUInt32(src, e + 8);
+            int off = (int)BitConverter.ToUInt32(src, e + 12);
+
+            if (size <= 0 || off <= 0 || off + size > src.Length)
+            {
+                entry.Blob = new byte[0];
+            }
+            else
+            {
+                byte[] image = new byte[size];
+                Array.Copy(src, off, image, 0, size);
+                byte[] recolored = RecolorImage(image);
+                entry.Blob = recolored != null ? recolored : image;
+            }
+            entries.Add(entry);
         }
-      }
+
+        MemoryStream ms = new MemoryStream();
+        BinaryWriter bw = new BinaryWriter(ms);
+        bw.Write((ushort)0);
+        bw.Write((ushort)2);
+        bw.Write((ushort)entries.Count);
+
+        int offset = 6 + entries.Count * 16;
+        foreach (Entry entry in entries)
+        {
+            bw.Write((byte)(entry.W == 256 ? 0 : entry.W));
+            bw.Write((byte)(entry.H == 256 ? 0 : entry.H));
+            bw.Write((byte)0);
+            bw.Write((byte)0);
+            bw.Write((ushort)entry.HotX);
+            bw.Write((ushort)entry.HotY);
+            bw.Write((uint)entry.Blob.Length);
+            bw.Write((uint)offset);
+            offset += entry.Blob.Length;
+        }
+        foreach (Entry entry in entries)
+            bw.Write(entry.Blob);
+
+        bw.Flush();
+        return ms.ToArray();
     }
-    $bw.Write($and)
-    $bw.Flush()
-    $blobs.Add($ms.ToArray())
-    $bw.Dispose(); $ms.Dispose()
-    $img.Bitmap.Dispose()
-  }
 
-  $ms = [IO.MemoryStream]::new()
-  $bw = [IO.BinaryWriter]::new($ms)
-  $bw.Write([uint16]0)
-  $bw.Write([uint16]2)
-  $bw.Write([uint16]$images.Count)
+    private static byte[] RecolorImage(byte[] b)
+    {
+        if (b.Length < 40)
+            return null;
 
-  $offset = 6 + 16 * $images.Count
-  for ($i = 0; $i -lt $images.Count; $i++) {
-    $img = $images[$i]
-    $blob = $blobs[$i]
-    $bw.Write([byte]$img.Size)
-    $bw.Write([byte]$img.Size)
-    $bw.Write([byte]0)
-    $bw.Write([byte]0)
-    $bw.Write([uint16]$img.HotX)
-    $bw.Write([uint16]$img.HotY)
-    $bw.Write([uint32]$blob.Length)
-    $bw.Write([uint32]$offset)
-    $offset += $blob.Length
-  }
-  foreach ($blob in $blobs) { $bw.Write($blob) }
-  $bw.Flush()
-  [IO.File]::WriteAllBytes($Path, $ms.ToArray())
-  $bw.Dispose(); $ms.Dispose()
+        int biSize = BitConverter.ToInt32(b, 0);
+        if (biSize < 40 || biSize > b.Length)
+            return null;
 
-  return [pscustomobject]@{ Role = $Role; File = $Path; HotX = $HotX; HotY = $HotY; Bytes = (Get-Item $Path).Length }
+        int w = BitConverter.ToInt32(b, 4);
+        int hRaw = BitConverter.ToInt32(b, 8);
+        int h = Math.Abs(hRaw) / 2;
+        int bpp = BitConverter.ToUInt16(b, 14);
+        int compression = BitConverter.ToInt32(b, 16);
+
+        if (compression != 0 || w <= 0 || w > 1024 || h <= 0 || h > 1024)
+            return null;
+        if (bpp != 1 && bpp != 4 && bpp != 8 && bpp != 16 && bpp != 24 && bpp != 32)
+            return null;
+
+        bool topDown = hRaw < 0;
+        int paletteCount = bpp <= 8 ? (1 << bpp) : 0;
+        int paletteOff = biSize;
+        int xorOff = paletteOff + paletteCount * 4;
+        int xorStride = ((w * bpp + 31) / 32) * 4;
+        int xorSize = xorStride * h;
+        int andOff = xorOff + xorSize;
+        int andStride = ((w + 31) / 32) * 4;
+
+        if (b.Length < andOff + andStride * h)
+            return null;
+
+        bool hasAlpha = false;
+        if (bpp == 32)
+        {
+            for (int y = 0; y < h && !hasAlpha; y++)
+            {
+                int row = xorOff + y * xorStride;
+                for (int x = 0; x < w; x++)
+                {
+                    if (b[row + x * 4 + 3] != 0)
+                    {
+                        hasAlpha = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        int[] red = new int[w * h];
+        int[] green = new int[w * h];
+        int[] blue = new int[w * h];
+        int[] alpha = new int[w * h];
+
+        for (int y = 0; y < h; y++)
+        {
+            int srcRow = topDown ? y : (h - 1 - y);
+            int rowBase = xorOff + srcRow * xorStride;
+            int maskBase = andOff + srcRow * andStride;
+
+            for (int x = 0; x < w; x++)
+            {
+                int pixel = y * w + x;
+                int r = 0;
+                int g = 0;
+                int bl = 0;
+                int a = 255;
+                bool direct = false;
+
+                if (bpp == 32)
+                {
+                    int p = rowBase + x * 4;
+                    bl = b[p];
+                    g = b[p + 1];
+                    r = b[p + 2];
+                    a = hasAlpha ? b[p + 3] : 255;
+                }
+                else if (bpp == 24)
+                {
+                    int p = rowBase + x * 3;
+                    bl = b[p];
+                    g = b[p + 1];
+                    r = b[p + 2];
+                }
+                else if (bpp == 16)
+                {
+                    int p = rowBase + x * 2;
+                    int v = b[p] | (b[p + 1] << 8);
+                    r = ((v >> 10) & 31) * 255 / 31;
+                    g = ((v >> 5) & 31) * 255 / 31;
+                    bl = (v & 31) * 255 / 31;
+                }
+                else
+                {
+                    int bit = x * bpp;
+                    int index = (b[rowBase + (bit >> 3)] >> (8 - bpp - (bit & 7))) & ((1 << bpp) - 1);
+                    int p = paletteOff + index * 4;
+                    bl = b[p];
+                    g = b[p + 1];
+                    r = b[p + 2];
+
+                    // Windows' 1-bit beam/cross use a black stroke with a white
+                    // halo. Map the stroke to hot pink and the halo to soft pink
+                    // so the result reads as pink on light and dark backgrounds.
+                    if (bpp == 1)
+                    {
+                        direct = true;
+                        if (index == 0)
+                        {
+                            r = 0xFF; g = 0x4F; bl = 0xA3;
+                        }
+                        else
+                        {
+                            r = 0xFF; g = 0x9B; bl = 0xC7;
+                        }
+                    }
+                }
+
+                bool masked = ((b[maskBase + (x >> 3)] >> (7 - (x & 7))) & 1) != 0;
+                if (masked)
+                    a = 0;
+
+                if (a > 0)
+                {
+                    if (direct)
+                    {
+                        red[pixel] = r;
+                        green[pixel] = g;
+                        blue[pixel] = bl;
+                        alpha[pixel] = a;
+                    }
+                    else
+                    {
+                        int nr;
+                        int ng;
+                        int nb;
+                        MapColor(r, g, bl, out nr, out ng, out nb);
+                        red[pixel] = nr;
+                        green[pixel] = ng;
+                        blue[pixel] = nb;
+                        alpha[pixel] = a;
+                    }
+                }
+                else
+                {
+                    red[pixel] = 0;
+                    green[pixel] = 0;
+                    blue[pixel] = 0;
+                    alpha[pixel] = 0;
+                }
+            }
+        }
+
+        MemoryStream ms = new MemoryStream();
+        BinaryWriter bw = new BinaryWriter(ms);
+        bw.Write(40);
+        bw.Write(w);
+        bw.Write(h * 2);
+        bw.Write((ushort)1);
+        bw.Write((ushort)32);
+        bw.Write(0);
+        bw.Write(w * h * 4);
+        bw.Write(0);
+        bw.Write(0);
+        bw.Write(0);
+        bw.Write(0);
+
+        for (int y = h - 1; y >= 0; y--)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                int pixel = y * w + x;
+                bw.Write((byte)blue[pixel]);
+                bw.Write((byte)green[pixel]);
+                bw.Write((byte)red[pixel]);
+                bw.Write((byte)alpha[pixel]);
+            }
+        }
+
+        byte[] mask = new byte[andStride * h];
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                if (alpha[y * w + x] == 0)
+                    mask[y * andStride + (x >> 3)] |= (byte)(0x80 >> (x & 7));
+            }
+        }
+        bw.Write(mask);
+        bw.Flush();
+        return ms.ToArray();
+    }
+
+    private static void MapColor(int r, int g, int b, out int nr, out int ng, out int nb)
+    {
+        int max = r;
+        if (g > max) max = g;
+        if (b > max) max = b;
+        double v = max / 255.0;
+
+        if (v <= 0.18)
+            Blend(0x2E, 0x07, 0x1A, 0x6B, 0x1A, 0x46, v / 0.18, out nr, out ng, out nb);
+        else if (v <= 0.45)
+            Blend(0x6B, 0x1A, 0x46, 0xC2, 0x18, 0x5B, (v - 0.18) / 0.27, out nr, out ng, out nb);
+        else if (v <= 0.70)
+            Blend(0xC2, 0x18, 0x5B, 0xFF, 0x4F, 0xA3, (v - 0.45) / 0.25, out nr, out ng, out nb);
+        else
+            Blend(0xFF, 0x4F, 0xA3, 0xFF, 0x9B, 0xC7, (v - 0.70) / 0.30, out nr, out ng, out nb);
+    }
+
+    private static void Blend(int r1, int g1, int b1, int r2, int g2, int b2, double t,
+        out int r, out int g, out int b)
+    {
+        if (t < 0) t = 0;
+        if (t > 1) t = 1;
+        r = (int)Math.Round(r1 + (r2 - r1) * t);
+        g = (int)Math.Round(g1 + (g2 - g1) * t);
+        b = (int)Math.Round(b1 + (b2 - b1) * t);
+    }
+
+    private static byte[] RecolorAni(byte[] src)
+    {
+        List<Chunk> chunks = new List<Chunk>();
+        int pos = 12;
+
+        while (pos + 8 <= src.Length)
+        {
+            string id = Encoding.ASCII.GetString(src, pos, 4);
+            int len = BitConverter.ToInt32(src, pos + 4);
+            if (len < 0 || pos + 8 + len > src.Length)
+                break;
+
+            byte[] data = new byte[len];
+            Array.Copy(src, pos + 8, data, 0, len);
+
+            if (id == "LIST" && len >= 4 && Encoding.ASCII.GetString(data, 0, 4) == "fram")
+            {
+                MemoryStream inner = new MemoryStream();
+                BinaryWriter iw = new BinaryWriter(inner);
+                iw.Write(Encoding.ASCII.GetBytes("fram"));
+
+                int sp = 4;
+                while (sp + 8 <= len)
+                {
+                    string sid = Encoding.ASCII.GetString(data, sp, 4);
+                    int slen = BitConverter.ToInt32(data, sp + 4);
+                    if (slen < 0 || sp + 8 + slen > len)
+                        break;
+
+                    byte[] payload = new byte[slen];
+                    Array.Copy(data, sp + 8, payload, 0, slen);
+                    if (sid == "icon")
+                        payload = RecolorCur(payload);
+
+                    WriteChunk(iw, sid, payload);
+                    sp += 8 + slen;
+                    if ((slen & 1) != 0)
+                        sp++;
+                }
+                iw.Flush();
+                chunks.Add(new Chunk { Id = "LIST", Data = inner.ToArray() });
+            }
+            else if (id == "icon")
+            {
+                chunks.Add(new Chunk { Id = id, Data = RecolorCur(data) });
+            }
+            else
+            {
+                chunks.Add(new Chunk { Id = id, Data = data });
+            }
+
+            pos += 8 + len;
+            if ((len & 1) != 0)
+                pos++;
+        }
+
+        MemoryStream body = new MemoryStream();
+        BinaryWriter bw = new BinaryWriter(body);
+        bw.Write(Encoding.ASCII.GetBytes("ACON"));
+        foreach (Chunk chunk in chunks)
+            WriteChunk(bw, chunk.Id, chunk.Data);
+        bw.Flush();
+        byte[] bodyBytes = body.ToArray();
+
+        MemoryStream result = new MemoryStream();
+        BinaryWriter rw = new BinaryWriter(result);
+        rw.Write(Encoding.ASCII.GetBytes("RIFF"));
+        rw.Write((uint)bodyBytes.Length);
+        rw.Write(bodyBytes);
+        rw.Flush();
+        return result.ToArray();
+    }
+
+    private static void WriteChunk(BinaryWriter writer, string id, byte[] data)
+    {
+        writer.Write(Encoding.ASCII.GetBytes(id));
+        writer.Write((uint)data.Length);
+        writer.Write(data);
+        if ((data.Length & 1) != 0)
+            writer.Write((byte)0);
+    }
+}
+'@
+
+# --------------------------------------------------------------- defaults ----
+$roles = [ordered]@{
+  Arrow       = 'aero_arrow.cur'
+  Help        = 'aero_helpsel.cur'
+  AppStarting = 'aero_working.ani'
+  Wait        = 'aero_busy.ani'
+  Crosshair   = 'cross_r.cur'
+  IBeam       = 'beam_r.cur'
+  NWPen       = 'aero_pen.cur'
+  No          = 'aero_unavail.cur'
+  SizeNS      = 'aero_ns.cur'
+  SizeWE      = 'aero_ew.cur'
+  SizeNWSE    = 'aero_nwse.cur'
+  SizeNESW    = 'aero_nesw.cur'
+  SizeAll     = 'aero_move.cur'
+  UpArrow     = 'aero_up.cur'
+  Hand        = 'aero_link.cur'
+  Pin         = 'aero_pin.cur'
+  Person      = 'aero_person.cur'
 }
 
-# ----------------------------------------------------------------- table -----
-$cursors = @(
-  @{ Role = 'Arrow';        File = 'Arrow.cur';        HotX = 2;  HotY = 2  },
-  @{ Role = 'Help';         File = 'Help.cur';         HotX = 2;  HotY = 2  },
-  @{ Role = 'AppStarting';  File = 'AppStarting.cur';  HotX = 2;  HotY = 2  },
-  @{ Role = 'Wait';         File = 'Wait.cur';         HotX = 16; HotY = 16 },
-  @{ Role = 'Crosshair';    File = 'Crosshair.cur';    HotX = 16; HotY = 16 },
-  @{ Role = 'IBeam';        File = 'IBeam.cur';        HotX = 16; HotY = 16 },
-  @{ Role = 'NWPen';        File = 'NWPen.cur';        HotX = 7;  HotY = 27 },
-  @{ Role = 'No';           File = 'No.cur';           HotX = 16; HotY = 16 },
-  @{ Role = 'SizeNS';       File = 'SizeNS.cur';       HotX = 16; HotY = 16 },
-  @{ Role = 'SizeWE';       File = 'SizeWE.cur';       HotX = 16; HotY = 16 },
-  @{ Role = 'SizeNWSE';     File = 'SizeNWSE.cur';     HotX = 16; HotY = 16 },
-  @{ Role = 'SizeNESW';     File = 'SizeNESW.cur';     HotX = 16; HotY = 16 },
-  @{ Role = 'SizeAll';      File = 'SizeAll.cur';      HotX = 16; HotY = 16 },
-  @{ Role = 'UpArrow';      File = 'UpArrow.cur';      HotX = 16; HotY = 3  },
-  @{ Role = 'Hand';         File = 'Hand.cur';         HotX = 16; HotY = 4  },
-  @{ Role = 'Pin';          File = 'Pin.cur';          HotX = 16; HotY = 30 },
-  @{ Role = 'Person';       File = 'Person.cur';       HotX = 2;  HotY = 2  }
-)
+# Prefer the paths from the stock "Windows Aero" scheme so the output matches
+# whatever this Windows build ships. Crosshair/IBeam are blank in that scheme,
+# so they fall back to the regular system beam/cross files.
+$schemeKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\Cursors\Schemes'
+$schemePaths = @{}
+$scheme = (Get-ItemProperty -Path $schemeKey -Name 'Windows Aero' -ErrorAction SilentlyContinue).'Windows Aero'
+if ($scheme) {
+  $parts = $scheme -split ','
+  $index = 0
+  foreach ($role in $roles.Keys) {
+    if ($index -lt $parts.Count -and $parts[$index]) { $schemePaths[$role] = $parts[$index] }
+    $index++
+  }
+}
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
+# Remove files from earlier runs so a .cur cannot shadow a new .ani.
+foreach ($role in $roles.Keys) {
+  foreach ($ext in @('.cur', '.ani')) {
+    $stale = Join-Path $OutDir ($role + $ext)
+    if (Test-Path -LiteralPath $stale) { Remove-Item -LiteralPath $stale -Force }
+  }
+}
+
 $results = @()
-foreach ($c in $cursors) {
-  $path = Join-Path $OutDir $c.File
-  $results += Write-CursorFile $path $c.Role $c.HotX $c.HotY
-  Write-Host ("  {0,-12} {1,7:N0} bytes" -f $c.Role, $results[-1].Bytes)
+foreach ($role in $roles.Keys) {
+  $fallback = $roles[$role]
+  $source = if ($schemePaths.ContainsKey($role)) { $schemePaths[$role] } else { Join-Path $env:WINDIR ('Cursors\' + $fallback) }
+  if (-not (Test-Path -LiteralPath $source)) {
+    $source = Join-Path $env:WINDIR ('Cursors\' + $fallback)
+  }
+  if (-not (Test-Path -LiteralPath $source)) {
+    throw ('Missing stock cursor for ' + $role + ': ' + $source)
+  }
+
+  $ext = [IO.Path]::GetExtension($source).ToLowerInvariant()
+  $dest = Join-Path $OutDir ($role + $ext)
+  $bytes = [IO.File]::ReadAllBytes($source)
+  $pink = [PinkCursorRecolor]::Recolor($bytes)
+  [IO.File]::WriteAllBytes($dest, $pink)
+
+  $results += [pscustomobject]@{
+    Role   = $role
+    File   = $dest
+    Source = $source
+    Bytes  = $pink.Length
+  }
+  Write-Host ('  {0,-12} {1,8:N0} bytes  <- {2}' -f $role, $pink.Length, (Split-Path $source -Leaf))
 }
 
 # ------------------------------------------------------------ contact sheet --
@@ -378,8 +526,8 @@ if ($ContactSheet) {
   $g.Clear([Drawing.ColorTranslator]::FromHtml('#FFE4F1'))
   $titleFont = [Drawing.Font]::new('Segoe UI', 18, [Drawing.FontStyle]::Bold, [Drawing.GraphicsUnit]::Pixel)
   $labelFont = [Drawing.Font]::new('Segoe UI', 10, [Drawing.FontStyle]::Regular, [Drawing.GraphicsUnit]::Pixel)
-  $deepBrush = [Drawing.SolidBrush]::new($Deep)
-  $g.DrawString('Pink Windows cursors', $titleFont, $deepBrush, [float]$pad, [float]10)
+  $deepBrush = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#C2185B'))
+  $g.DrawString('Pink Windows cursors (recolored Windows Aero)', $titleFont, $deepBrush, [float]$pad, [float]10)
 
   Add-Type -TypeDefinition @'
 using System;
@@ -408,26 +556,24 @@ public static class PinkCursorPreview {
     }
     $g.DrawString($results[$i].Role, $labelFont, $deepBrush, [float]$x, [float]($y + $cell - 18))
   }
+
   $g.Dispose()
   $bmp.Save($ContactSheet, [Drawing.Imaging.ImageFormat]::Png)
   $bmp.Dispose()
   $titleFont.Dispose(); $labelFont.Dispose(); $deepBrush.Dispose()
-  Write-Host ("preview: {0}" -f $ContactSheet)
+  Write-Host ('preview: {0}' -f $ContactSheet)
 }
 
 # ----------------------------------------------------------------- apply -----
 if ($Apply) {
-  $key = 'HKCU:\Control Panel\Cursors'
-  New-Item -Path $key -Force | Out-Null
-  foreach ($c in $cursors) {
-    $path = Join-Path $OutDir $c.File
-    New-ItemProperty -Path $key -Name $c.Role -Value $path -PropertyType String -Force | Out-Null
+  $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Cursors', $true)
+  if (-not $key) { throw 'Could not open HKCU\Control Panel\Cursors for writing.' }
+  foreach ($result in $results) {
+    $key.SetValue($result.Role, $result.File, [Microsoft.Win32.RegistryValueKind]::String)
   }
-  $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Cursors', $true)
-  if (-not $k) { throw 'Could not open HKCU\Control Panel\Cursors for writing.' }
-  $k.SetValue('', 'Pink Windows', [Microsoft.Win32.RegistryValueKind]::String)
-  $k.SetValue('Scheme Source', 1, [Microsoft.Win32.RegistryValueKind]::DWord)
-  $k.Close()
+  $key.SetValue('', 'Pink Windows', [Microsoft.Win32.RegistryValueKind]::String)
+  $key.SetValue('Scheme Source', 1, [Microsoft.Win32.RegistryValueKind]::DWord)
+  $key.Close()
 
   Add-Type -TypeDefinition @'
 using System;
@@ -438,7 +584,7 @@ public static class PinkWindowsCursors {
 }
 '@
   [void][PinkWindowsCursors]::SystemParametersInfo(0x0057, 0, [IntPtr]::Zero, 3)
-  Write-Host ("Applied Pink Windows cursors from {0}" -f $OutDir)
+  Write-Host ('Applied Pink Windows cursors from {0}' -f $OutDir)
 }
 
-Write-Host ("Generated {0} cursors in {1}" -f $results.Count, $OutDir)
+Write-Host ('Generated {0} recolored cursors in {1}' -f $results.Count, $OutDir)

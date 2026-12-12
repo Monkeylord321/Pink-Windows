@@ -6,7 +6,7 @@
 .DESCRIPTION
   Installs Windhawk (offline package with the compiler), compiles and registers
   four Windhawk styler mods, applies the pink accent / theme / wallpaper,
-  installs the matching pink cursor scheme, recolors the Command Prompt
+  recolors the stock Windows cursors pink, recolors the Command Prompt
   (Windows Terminal + conhost fallback), and sets the matching OpenCode theme.
 
   The script self-elevates: run it normally and accept the single UAC prompt.
@@ -466,7 +466,7 @@ Set-Value $pers 'SystemUsesLightTheme' 1 'DWord'
 Log ('  accent ABGR = 0x{0:X8}' -f $accentAbgr)
 
 # ------------------------------------------------------------ 6. cursors -----
-Step '6/10  Installing the pink cursor scheme'
+Step '6/10  Recoloring the stock Windows cursors pink'
 
 $cursorScript = Join-Path $ToolsDir 'New-PinkCursors.ps1'
 if (Test-Path -LiteralPath $cursorScript) {
